@@ -1,7 +1,6 @@
 import * as React from 'react';
 import { ResponsiveImage } from '#/util/image/ResponsiveImage';
 import { FileModel } from '#/model';
-import { UserNavigation } from './navigation/UserNavigation';
 import clsx from 'clsx';
 
 import styles from './Header.module.scss';
@@ -32,9 +31,6 @@ export const Header = React.memo(
           )}
           {bannerImageUrl && <img src={bannerImageUrl} alt="" width={700} />}
           <div className={styles.headerContent}>{children}</div>
-        </div>
-        <div className={styles.userNavigationGridItem}>
-          <UserNavigation />
         </div>
       </section>
     );
