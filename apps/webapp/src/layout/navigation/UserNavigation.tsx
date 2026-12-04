@@ -1,10 +1,6 @@
 'use client';
 import * as React from 'react';
-import {
-  faCirclePlus,
-  faCircleUser,
-  faCommentDots,
-} from '@fortawesome/free-solid-svg-icons';
+import { faCirclePlus, faCommentDots } from '@fortawesome/free-solid-svg-icons';
 import {
   faComments,
   faFolder,
@@ -15,17 +11,19 @@ import {
   faShieldHalved,
   faClipboardList,
   faArrowRightFromBracket,
-  faCaretDown,
+  faPuzzlePiece,
 } from '@fortawesome/free-solid-svg-icons';
 import {
   Badge,
+  Dialog,
+  DialogContent,
   NavigationButton,
   MenuButton,
   Item,
 } from '@lotta-schule/hubert';
 import { useQuery } from '@apollo/client/react';
 import { Icon } from '#/shared/Icon';
-import { ArticleModel } from '#/model';
+import { ArticleModel, WidgetModel, WidgetModelType } from '#/model';
 import { useCurrentUser } from '#/util/user/useCurrentUser';
 import { Article, User } from '#/util/model';
 import { LoginDialog } from '#/shared/dialog/login';
@@ -40,8 +38,11 @@ import { useTenant } from '#/util/tenant/useTenant';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link.js';
 import clsx from 'clsx';
+import { Widget } from '#/category/widgets/Widget';
+import { iconNameMapping } from '#/category/widgets/WidgetIcon';
 
 import GetUnpublishedArticlesQuery from '#/api/query/GetUnpublishedArticlesQuery.graphql';
+import GetWidgetsQuery from '#/api/query/GetWidgetsQuery.graphql';
 
 import styles from './UserNavigation.module.scss';
 
@@ -56,6 +57,17 @@ export const UserNavigation = React.memo(() => {
   }>(GetUnpublishedArticlesQuery, {
     skip: !User.isAdmin(currentUser),
   });
+  const { data: widgetsData } = useQuery<{ widgets: WidgetModel[] }>(
+    GetWidgetsQuery,
+    { skip: !currentUser }
+  );
+  const widgets = React.useMemo(
+    () =>
+      (widgetsData?.widgets ?? []).filter(
+        (widget) => widget.type !== WidgetModelType.UserNavigationMobile
+      ),
+    [widgetsData]
+  );
   const newMessagesBadgeNumber = currentUser?.unreadMessages ?? 0;
 
   const newFeedbackBadgeNumber = useNewFeedbackCount();
@@ -65,6 +77,8 @@ export const UserNavigation = React.memo(() => {
   const [registerModalIsOpen, setRegisterModalIsOpen] = React.useState(false);
   const [createArticleModalIsOpen, setCreateArticleModalIsOpen] =
     React.useState(false);
+  const [selectedWidget, setSelectedWidget] =
+    React.useState<WidgetModel | null>(null);
 
   const unpublishedBadgeNumber = unpublishedArticlesData?.articles.filter(
     (article) => !article.readyToPublish || !article.published
@@ -94,78 +108,93 @@ export const UserNavigation = React.memo(() => {
         case 'logout':
           redirectTo('/auth/logout');
           return;
+        case 'new-article':
+          setCreateArticleModalIsOpen(true);
+          return;
+        case 'search':
+          router.push('/search');
+          return;
+        case 'messages':
+          router.push('/messaging');
+          return;
+      }
+
+      if (typeof action === 'string' && action.startsWith('widget-')) {
+        const widget = widgets.find(({ id }) => `widget-${id}` === action);
+        if (widget) {
+          setSelectedWidget(widget);
+        }
       }
     },
-    [router]
+    [router, widgets]
   );
 
   const nav = React.useMemo(() => {
     if (currentUser) {
       return (
         <div className={styles.loggedInContainer}>
-          <div className={styles.avatarContainer}>
-            <CurrentUserAvatar size={90} />
-          </div>
           <nav>
-            <NavigationButton
-              small
-              secondary
-              onClick={() => setCreateArticleModalIsOpen(true)}
-              icon={<Icon icon={faCirclePlus} size={'xl'} />}
-              label={t('new article')}
-              className={styles.navigationButton}
-            ></NavigationButton>
-            <Link href={'/search'} passHref legacyBehavior>
-              <NavigationButton
-                small
-                secondary
-                icon={<Icon icon={faMagnifyingGlass} size="xl" />}
-                label={'Suche'}
-                className={styles.navigationButton}
-              ></NavigationButton>
-            </Link>
-            <Link href={'/messaging'} passHref legacyBehavior>
-              <NavigationButton
-                small
-                secondary
-                className={styles.navigationButton}
-                icon={
-                  <span>
-                    <Icon icon={faComments} color={'secondary'} size="xl" />
-                  </span>
-                }
-              >
-                {t('messages')}
-                <Badge
-                  className={styles.newMessageBadge}
-                  value={newMessagesBadgeNumber}
-                />{' '}
-              </NavigationButton>
-            </Link>
             <MenuButton
-              title={'Nutzermenü'}
+              title={'Nutzermenü öffnen'}
               placement={'bottom-end'}
               buttonProps={{
-                icon: <Icon icon={faCircleUser} size={'xl'} />,
+                icon: <CurrentUserAvatar size={40} />,
                 variant: 'borderless',
-                children: (
-                  <>
-                    {t('my account')}{' '}
-                    <Icon
-                      icon={faCaretDown}
-                      style={{ paddingRight: 0 }}
-                      className={styles.navigationButtonInnerIcon}
-                    />
-                  </>
-                ),
-                className: styles.navigationButton,
+                className: styles.accountMenuButton,
               }}
               onAction={onAction}
             >
               {[
-                <Item key={'profile'} textValue={'Meine Daten'}>
+                ...widgets.map((widget) => (
+                  <Item key={`widget-${widget.id}`} textValue={widget.title}>
+                    <span className={styles.marginaliaIcon}>
+                      <Icon
+                        className={styles.marginaliaIconGraphic}
+                        icon={
+                          iconNameMapping[
+                            widget.configuration?.icon?.iconName ?? ''
+                          ] ?? faPuzzlePiece
+                        }
+                        color="secondary"
+                        size="1x"
+                      />
+                      {widget.configuration?.icon?.overlayText && (
+                        <span
+                          className={styles.marginaliaIconText}
+                          style={{
+                            color:
+                              widget.configuration.icon.overlayTextColor ===
+                              'primary'
+                                ? 'rgb(var(--lotta-primary-color))'
+                                : widget.configuration.icon.overlayTextColor ===
+                                    'secondary'
+                                  ? 'rgb(var(--lotta-text-color))'
+                                  : 'rgb(var(--lotta-box-background-color))',
+                          }}
+                        >
+                          {widget.configuration.icon.overlayText}
+                        </span>
+                      )}
+                    </span>
+                    {widget.title}
+                  </Item>
+                )),
+                <Item key={'new-article'} textValue={t('new article')}>
+                  <Icon icon={faCirclePlus} color="secondary" />
+                  {t('new article')}
+                </Item>,
+                <Item key={'search'} textValue={t('search')}>
+                  <Icon icon={faMagnifyingGlass} color="secondary" />
+                  {t('search')}
+                </Item>,
+                <Item key={'messages'} textValue={t('messages')}>
+                  <Icon icon={faComments} color="secondary" />
+                  {t('messages')}
+                  <Badge value={newMessagesBadgeNumber} />
+                </Item>,
+                <Item key={'profile'} textValue={t('my profile')}>
                   <Icon icon={faUser} color="secondary" />
-                  {t('my data')}
+                  {t('my profile')}
                 </Item>,
                 <Item key={'files'} textValue={'Meine Dateien und Medien'}>
                   <Icon icon={faFolder} color="secondary" />
@@ -219,6 +248,18 @@ export const UserNavigation = React.memo(() => {
                 router.push(Article.getPath(article, { edit: true }));
               }}
             />
+            <Dialog
+              open={!!selectedWidget}
+              onRequestClose={() => setSelectedWidget(null)}
+              title={selectedWidget?.title ?? ''}
+              className={styles.marginaliaDialog}
+            >
+              {selectedWidget && (
+                <DialogContent>
+                  <Widget widget={selectedWidget} />
+                </DialogContent>
+              )}
+            </Dialog>
           </nav>
         </div>
       );
