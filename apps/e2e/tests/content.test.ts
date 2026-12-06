@@ -132,7 +132,8 @@ test.describe('Article lifecycle', () => {
             .getByRole('button', { name: 'Beitrag', exact: true })
             .click();
         } else {
-          await page.getByRole('button', { name: /neuer beitrag/i }).click();
+          await page.getByTestId('UserMenuButton').click();
+          await page.getByRole('menuitem', { name: /neuer beitrag/i }).click();
         }
         const dialog = page.getByRole('dialog', { name: /beitrag erstellen/i });
         await dialog

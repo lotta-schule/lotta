@@ -141,6 +141,7 @@ export const UserNavigation = React.memo(() => {
                 icon: <CurrentUserAvatar size={40} />,
                 variant: 'borderless',
                 className: styles.accountMenuButton,
+                'data-testid': 'UserMenuButton',
               }}
               onAction={onAction}
             >
