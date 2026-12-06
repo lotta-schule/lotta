@@ -63,9 +63,8 @@ test.describe('Konto und Profil', () => {
 
     test('feedback dialog', async ({ page }) => {
       await page.goto('/');
-      await clickUserMenuEntry(page, false, {
+      await clickUserMenuEntry(page, {
         desktop: 'Feedback',
-        mobile: 'Feedback',
       });
       const dialog = page.getByRole('dialog', { name: 'Feedback schreiben' });
       await dialog

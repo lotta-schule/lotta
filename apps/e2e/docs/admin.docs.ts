@@ -60,9 +60,8 @@ test.describe('Administration', () => {
     const topic = 'Stundenplan wird nicht angezeigt';
     const studentPage = await openPageAs('student');
     await studentPage.goto(baseURL);
-    await clickUserMenuEntry(studentPage, false, {
+    await clickUserMenuEntry(studentPage, {
       desktop: 'Feedback',
-      mobile: 'Feedback',
     });
     const dialog = studentPage.getByRole('dialog', {
       name: 'Feedback schreiben',

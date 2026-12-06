@@ -1,5 +1,5 @@
 import { expect, Role, tenantTest as test } from '../fixtures';
-import { createArticle, createCategory, openMobileDrawer } from '../helper';
+import { createArticle, createCategory } from '../helper';
 
 const uniqueTitle = (prefix: string) =>
   `${prefix} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
@@ -115,7 +115,7 @@ test.describe('Article lifecycle', () => {
   test(
     'a teacher writes an article, an admin publishes it, visitors can read it',
     { tag: '@smoke' },
-    async ({ baseURL, isMobile, graphqlAs, openPageAs }) => {
+    async ({ baseURL, graphqlAs, openPageAs }) => {
       const category = await createCategory(await graphqlAs('admin'), {
         title: uniqueTitle('Projekte'),
       });
@@ -126,15 +126,8 @@ test.describe('Article lifecycle', () => {
         const page = await openPageAs('teacher');
         await page.goto(baseURL);
 
-        if (isMobile) {
-          const drawer = await openMobileDrawer(page);
-          await drawer
-            .getByRole('button', { name: 'Beitrag', exact: true })
-            .click();
-        } else {
-          await page.getByTestId('UserMenuButton').click();
-          await page.getByRole('menuitem', { name: /neuer beitrag/i }).click();
-        }
+        await page.getByTestId('UserMenuButton').click();
+        await page.getByRole('menuitem', { name: /neuer beitrag/i }).click();
         const dialog = page.getByRole('dialog', { name: /beitrag erstellen/i });
         await dialog
           .getByRole('textbox', { name: /titel des beitrags/i })
