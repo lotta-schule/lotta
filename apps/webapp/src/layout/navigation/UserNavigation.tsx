@@ -246,6 +246,7 @@ export const UserNavigation = React.memo(() => {
               isOpen={createArticleModalIsOpen}
               onAbort={() => setCreateArticleModalIsOpen(false)}
               onConfirm={(article) => {
+                setCreateArticleModalIsOpen(false);
                 router.push(Article.getPath(article, { edit: true }));
               }}
             />
