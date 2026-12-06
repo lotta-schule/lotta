@@ -5,16 +5,17 @@
 
   .loggedInContainer {
     width: 100%;
+    height: 100%;
     display: flex;
-    justify-content: stretch;
+    justify-content: center;
     align-items: center;
+  }
 
-    .avatarContainer {
-      flex: 1 1 auto;
-      padding: 0;
-      margin-right: var(--lotta-spacing);
-      overflow: visible;
-    }
+  .loggedOutContainer {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--lotta-spacing);
+    width: max-content;
   }
 
   nav {
@@ -57,5 +58,56 @@
 
   .menuList {
     min-width: 15em;
+  }
+
+  .marginaliaIcon {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+  }
+
+  .marginaliaIconGraphic {
+    padding: 0 !important;
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  .marginaliaIconText {
+    position: absolute;
+    max-width: 100%;
+    overflow: hidden;
+    color: rgba(var(--lotta-box-background-color), 1);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+    text-overflow: clip;
+    text-shadow: 0 0 2px #000;
+  }
+
+  .marginaliaDialog {
+    width: min(90vw, 700px);
+
+    @media screen and (max-width: 959px) {
+      width: 100vw;
+      max-width: 100vw;
+      margin: auto;
+    }
+  }
+
+  .accountMenuButton {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    min-width: 0;
+    justify-content: center;
+
+    &:is(:hover, :active, :focus, :focus-visible) [data-testid="Avatar"] {
+      border-color: rgba(var(--lotta-primary-color), 1);
+      box-shadow: 0 0 7px rgba(var(--lotta-primary-color), 0.6);
+    }
   }
 }

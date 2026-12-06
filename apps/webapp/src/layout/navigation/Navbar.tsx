@@ -12,6 +12,8 @@ import { usePathname } from 'next/navigation.js';
 import { type loadCategories } from '#/loader/loadCategories';
 import clsx from 'clsx';
 import Link from 'next/link.js';
+import { useCurrentUser } from '#/util/user/useCurrentUser';
+import { UserNavigation } from './UserNavigation';
 
 import styles from './Navbar.module.scss';
 
@@ -23,6 +25,7 @@ export const Navbar = React.memo(({ categories }: NavbarProps) => {
   const wrapperRef = React.useRef<HTMLElement>(null);
 
   const path = usePathname();
+  const currentUser = useCurrentUser();
 
   const isHomepage = path === '/';
 
@@ -103,18 +106,31 @@ export const Navbar = React.memo(({ categories }: NavbarProps) => {
             <Button className={styles.placeholder} aria-hidden="true">
               {''}
             </Button>
+            <div
+              className={clsx(styles.mobileBurgerMenuButton, {
+                [styles.loggedOut]: !currentUser,
+              })}
+            >
+              {currentUser ? (
+                <UserNavigation />
+              ) : (
+                <Button
+                  data-testid={'MobileMenuButton'}
+                  title="Nutzermenü öffnen"
+                  className={styles.iconButton}
+                  onClick={() => openDrawer()}
+                  style={{ margin: '0 auto' }}
+                  icon={<Icon icon={faBars} size="lg" />}
+                />
+              )}
+            </div>
           </nav>
         </div>
-        <div className={styles.mobileBurgerMenuButton}>
-          <Button
-            data-testid={'MobileMenuButton'}
-            title="Nutzermenü öffnen"
-            className={styles.iconButton}
-            onClick={() => openDrawer()}
-            style={{ margin: '0 auto' }}
-            icon={<Icon icon={faBars} size="lg" />}
-          />
-        </div>
+        {!currentUser && (
+          <div className={styles.desktopLoggedOutUserNavigation}>
+            <UserNavigation />
+          </div>
+        )}
       </div>
       {subcategories.length > 0 && (
         <nav data-testid={'nav-level2'} className={styles.secondaryAppBar}>

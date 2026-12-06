@@ -98,15 +98,14 @@ test.describe('Authentication', () => {
   test.describe('logged in', () => {
     test.use({ loginAs: 'student' });
 
-    test('a user can log out', async ({ page, baseURL, isMobile, users }) => {
+    test('a user can log out', async ({ page, baseURL, users }) => {
       await page.goto('/');
       expect(await getCurrentUserEmail(page.request, baseURL)).toBe(
         users.student.email
       );
 
-      await clickUserMenuEntry(page, isMobile, {
+      await clickUserMenuEntry(page, {
         desktop: /abmelden/i,
-        mobile: 'Abmelden',
       });
 
       await expect(

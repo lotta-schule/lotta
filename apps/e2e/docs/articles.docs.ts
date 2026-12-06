@@ -131,11 +131,8 @@ test.describe('Beiträge', () => {
       test.setTimeout(120_000);
       await recordVideo('article-create', { as: 'teacher' }, async (page) => {
         await page.goto('/');
-        await page
-          .getByRole('button', { name: 'Neuer Beitrag' })
-          .filter({ visible: true })
-          .first()
-          .click();
+        await page.getByTestId('UserMenuButton').click();
+        await page.getByRole('menuitem', { name: 'Neuer Beitrag' }).click();
         const dialog = page.getByRole('dialog', { name: 'Beitrag erstellen' });
         await dialog
           .getByRole('textbox', { name: /Titel des Beitrags/ })

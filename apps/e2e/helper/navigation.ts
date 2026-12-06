@@ -26,23 +26,13 @@ const isShown = async (drawer: Locator) =>
   (await drawer.evaluate((el) => getComputedStyle(el).opacity)) !== '0';
 
 /**
- * Clicks an entry of the user navigation: the "Mein Profil" menu on desktop,
- * the buttons in the drawer on mobile.
+ * Clicks an entry in the avatar menu. Logged-in users use this menu on every
+ * viewport; the drawer is only used for logged-out navigation and widgets.
  */
 export const clickUserMenuEntry = async (
   page: Page,
-  isMobile: boolean,
-  entry: { desktop: string | RegExp; mobile: string | RegExp }
+  entry: { desktop: string | RegExp }
 ) => {
-  if (isMobile) {
-    const drawer = await openMobileDrawer(page);
-    await drawer
-      .getByRole('button', { name: entry.mobile })
-      .or(drawer.getByRole('link', { name: entry.mobile }))
-      .first()
-      .click();
-  } else {
-    await page.getByRole('button', { name: /mein profil/i }).click();
-    await page.getByRole('menuitem', { name: entry.desktop }).click();
-  }
+  await page.getByTestId('UserMenuButton').click();
+  await page.getByRole('menuitem', { name: entry.desktop }).click();
 };
