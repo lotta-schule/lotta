@@ -77,13 +77,18 @@ describe('shared/layouts/UserNavigation', () => {
       ).toBeNull();
     });
 
-    it('should render createArticle, search and messages buttons', () => {
+    it('should render createArticle, search and messages in the user menu', async () => {
+      const user = userEvent.setup();
       const screen = render(<UserNavigation />, {}, { currentUser: SomeUser });
 
-      expect(screen.getByRole('button', { name: /neu/i })).toBeVisible();
-      expect(screen.getByRole('button', { name: /suche/i })).toBeVisible();
+      await user.click(screen.getByTestId('UserMenuButton'));
+
       expect(
-        screen.getByRole('button', { name: /nachrichten/i })
+        screen.getByRole('menuitem', { name: /neuer beitrag/i })
+      ).toBeVisible();
+      expect(screen.getByRole('menuitem', { name: /suche/i })).toBeVisible();
+      expect(
+        screen.getByRole('menuitem', { name: /nachrichten/i })
       ).toBeVisible();
     });
   });
@@ -107,16 +112,16 @@ describe('shared/layouts/UserNavigation', () => {
         );
 
         await waitFor(() => {
-          expect(screen.getByRole('button', { name: /profil/i })).toBeVisible();
+          expect(screen.getByTestId('UserMenuButton')).toBeVisible();
         });
 
-        await user.click(screen.getByRole('button', { name: /profil/i }));
+        await user.click(screen.getByTestId('UserMenuButton'));
 
         await waitFor(() => {
           expect(screen.getByRole('menu', { hidden: true })).toBeVisible();
         });
         expect(
-          screen.getByRole('menuitem', { name: /meine daten/i })
+          screen.getByRole('menuitem', { name: /mein profil/i })
         ).toBeVisible();
         expect(
           screen.getByRole('menuitem', { name: /meine dateien/i })
@@ -178,14 +183,14 @@ describe('shared/layouts/UserNavigation', () => {
         );
 
         await waitFor(() => {
-          expect(screen.getByRole('button', { name: /profil/i })).toBeVisible();
+          expect(screen.getByTestId('UserMenuButton')).toBeVisible();
         });
 
-        await user.click(screen.getByRole('button', { name: /profil/i }));
+        await user.click(screen.getByTestId('UserMenuButton'));
 
         await waitFor(() => {
           expect(
-            screen.getByRole('menuitem', { name: /meine daten/i })
+            screen.getByRole('menuitem', { name: /mein profil/i })
           ).toBeVisible();
         });
         expect(
@@ -220,7 +225,7 @@ describe('shared/layouts/UserNavigation', () => {
           }
         );
 
-        await user.click(screen.getByRole('button', { name: /profil/i }));
+        await user.click(screen.getByTestId('UserMenuButton'));
 
         await waitFor(() => {
           expect(
@@ -245,9 +250,9 @@ describe('shared/layouts/UserNavigation', () => {
           }
         );
 
-        await user.click(screen.getByRole('button', { name: /profil/i }));
+        await user.click(screen.getByTestId('UserMenuButton'));
         await user.click(
-          screen.getByRole('menuitem', { name: /meine daten/i })
+          screen.getByRole('menuitem', { name: /mein profil/i })
         );
 
         await waitFor(() => {
@@ -270,7 +275,7 @@ describe('shared/layouts/UserNavigation', () => {
           }
         );
 
-        await user.click(screen.getByRole('button', { name: /profil/i }));
+        await user.click(screen.getByTestId('UserMenuButton'));
         await user.click(
           screen.getByRole('menuitem', { name: /meine dateien/i })
         );
@@ -295,7 +300,7 @@ describe('shared/layouts/UserNavigation', () => {
           }
         );
 
-        await user.click(screen.getByRole('button', { name: /profil/i }));
+        await user.click(screen.getByTestId('UserMenuButton'));
         await user.click(
           screen.getByRole('menuitem', { name: /meine beiträge/i })
         );
@@ -320,7 +325,7 @@ describe('shared/layouts/UserNavigation', () => {
           }
         );
 
-        await user.click(screen.getByRole('button', { name: /profil/i }));
+        await user.click(screen.getByTestId('UserMenuButton'));
         await user.click(screen.getByRole('menuitem', { name: /^feedback$/i }));
 
         await waitFor(() => {
@@ -341,7 +346,7 @@ describe('shared/layouts/UserNavigation', () => {
           }
         );
 
-        await user.click(screen.getByRole('button', { name: /profil/i }));
+        await user.click(screen.getByTestId('UserMenuButton'));
         await user.click(screen.getByRole('menuitem', { name: /verwalten/i }));
 
         await waitFor(() => {
@@ -364,7 +369,7 @@ describe('shared/layouts/UserNavigation', () => {
           }
         );
 
-        await user.click(screen.getByRole('button', { name: /profil/i }));
+        await user.click(screen.getByTestId('UserMenuButton'));
         await user.click(
           screen.getByRole('menuitem', { name: /veröffentlichen/i })
         );
@@ -389,7 +394,7 @@ describe('shared/layouts/UserNavigation', () => {
           }
         );
 
-        await user.click(screen.getByRole('button', { name: /profil/i }));
+        await user.click(screen.getByTestId('UserMenuButton'));
         await user.click(screen.getByRole('menuitem', { name: /abmelden/i }));
 
         await waitFor(() => {
