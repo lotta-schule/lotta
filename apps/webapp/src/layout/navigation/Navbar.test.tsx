@@ -20,7 +20,7 @@ describe('Navbar', () => {
         expect(
           within(screen.getByTestId('nav-level1'))
             .getAllByRole('button')
-            .filter((button) => button.className.includes('navButton'))
+            .filter((button) => button.tagName === 'A')
         ).toHaveLength(3);
       });
     });
