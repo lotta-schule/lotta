@@ -17,7 +17,11 @@ describe('Navbar', () => {
       const screen = render(<Navbar categories={allCategories} />);
 
       await waitFor(() => {
-        expect(screen.getAllByRole('button')).toHaveLength(3);
+        expect(
+          within(screen.getByTestId('nav-level1'))
+            .getAllByRole('button')
+            .filter((button) => button.className.includes('navButton'))
+        ).toHaveLength(3);
       });
     });
 

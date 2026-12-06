@@ -265,7 +265,7 @@ export const UserNavigation = React.memo(() => {
       );
     } else {
       return (
-        <nav>
+        <nav className={styles.loggedOutContainer}>
           <NavigationButton
             secondary
             onClick={() => setLoginModalIsOpen(true)}
@@ -308,6 +308,8 @@ export const UserNavigation = React.memo(() => {
     registerModalIsOpen,
     onAction,
     router,
+    widgets,
+    selectedWidget,
   ]);
 
   return (

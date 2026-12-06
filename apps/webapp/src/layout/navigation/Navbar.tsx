@@ -106,7 +106,11 @@ export const Navbar = React.memo(({ categories }: NavbarProps) => {
             <Button className={styles.placeholder} aria-hidden="true">
               {''}
             </Button>
-            <div className={styles.mobileBurgerMenuButton}>
+            <div
+              className={clsx(styles.mobileBurgerMenuButton, {
+                [styles.loggedOut]: !currentUser,
+              })}
+            >
               {currentUser ? (
                 <UserNavigation />
               ) : (
@@ -122,6 +126,11 @@ export const Navbar = React.memo(({ categories }: NavbarProps) => {
             </div>
           </nav>
         </div>
+        {!currentUser && (
+          <div className={styles.desktopLoggedOutUserNavigation}>
+            <UserNavigation />
+          </div>
+        )}
       </div>
       {subcategories.length > 0 && (
         <nav data-testid={'nav-level2'} className={styles.secondaryAppBar}>

@@ -42,7 +42,7 @@ export const clickUserMenuEntry = async (
       .first()
       .click();
   } else {
-    await page.getByRole('button', { name: /mein profil/i }).click();
+    await page.getByRole('button', { name: /nutzermenü öffnen/i }).click();
     await page.getByRole('menuitem', { name: entry.desktop }).click();
   }
 };

@@ -19,9 +19,20 @@
     min-width: 0;
 
     & > div:first-child {
-      width: 100%;
+      width: 0;
+      flex: 1 1 0;
       min-width: 0;
       box-sizing: border-box;
+    }
+
+    .desktopLoggedOutUserNavigation {
+      display: none;
+
+      @media screen and (min-width: 960px) {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+      }
     }
 
     .mobileBurgerMenuButton {
@@ -61,6 +72,12 @@
 
       @media screen and (min-width: 960px) {
         background: transparent;
+      }
+
+      &.loggedOut {
+        @media screen and (min-width: 960px) {
+          display: none;
+        }
       }
     }
   }

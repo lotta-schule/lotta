@@ -83,7 +83,8 @@ export const UserBrowser = React.memo(
             return makeBrowserNodes(result.data) ?? [];
           } catch (error: unknown) {
             if (
-              Error.isError(error) &&
+              typeof error === 'object' &&
+              error !== null &&
               'code' in error &&
               error.code === DOMException.ABORT_ERR
             ) {
