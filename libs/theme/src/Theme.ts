@@ -18,6 +18,12 @@ export type Theme = {
   spacing: string;
   borderRadius: string;
 
+  /**
+   * `boxed`: page is limited to a maximum width (default).
+   * `full`: page uses the whole viewport width.
+   */
+  layoutMode: 'boxed' | 'full';
+
   backgroundImageOpacity: number;
 
   textFontFamily: string;

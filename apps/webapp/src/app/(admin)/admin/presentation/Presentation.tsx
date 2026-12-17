@@ -436,6 +436,26 @@ export const Presentation = React.memo(
             </div>
           </div>
         </AdminPageSection>
+        <AdminPageSection title={'Seitenbreite'}>
+          <div className={styles.stylingSection}>
+            <div className={styles.editStyleSection}>
+              <Select
+                fullWidth
+                title={'Layout'}
+                value={customTheme.layoutMode ?? defaultTheme.layoutMode}
+                disabled={isLoading}
+                onChange={(layoutMode) =>
+                  updateThemeProperties({
+                    layoutMode: layoutMode === 'full' ? 'full' : 'boxed',
+                  })
+                }
+              >
+                <Option value={'boxed'}>Begrenzte Breite</Option>
+                <Option value={'full'}>Volle Breite</Option>
+              </Select>
+            </div>
+          </div>
+        </AdminPageSection>
         <AdminPageSection title={'Abstände'}>
           <div className={styles.stylingSection}>
             <div className={styles.editStyleSection}>

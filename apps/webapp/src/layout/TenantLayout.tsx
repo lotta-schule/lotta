@@ -30,8 +30,15 @@ export const TenantLayout = async ({
     loadCategories(),
   ]);
 
+  const layoutMode =
+    (tenant.configuration.customTheme as { layoutMode?: string } | undefined)
+      ?.layoutMode === 'full'
+      ? 'full'
+      : 'boxed';
+
   return (
     <Box
+      data-layout={layoutMode}
       className={clsx(styles.root, {
         [styles.fullSizeScrollable]: fullSizeScrollable,
       })}

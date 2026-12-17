@@ -5,7 +5,6 @@ import * as React from 'react';
 import { ArticlePreview } from '#/article/preview/ArticlePreview';
 import { useScrollEvent } from '@lotta-schule/hubert';
 import { GET_ARTICLES_QUERY } from './_graphql/GET_ARTICLES_QUERY';
-import clsx from 'clsx';
 
 import styles from './CategoryPage.module.scss';
 
@@ -54,13 +53,12 @@ export const MoreArticlesLoader = React.memo(
         {data?.articles
           ?.filter((article) => article !== null)
           .map((article) => (
-            <div
-              className={clsx(styles.gridItem, {
-                [styles['two-columns']]: layout === '2-columns',
-              })}
-              key={article.id}
-            >
-              <ArticlePreview article={article} limitedHeight layout={layout} />
+            <div className={styles.gridItem} key={article.id}>
+              <ArticlePreview
+                article={article}
+                limitedHeight
+                layout={layout === 'densed' ? 'densed' : 'card'}
+              />
             </div>
           ))}
         {!isLoading &&

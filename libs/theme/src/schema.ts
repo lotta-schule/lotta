@@ -77,6 +77,10 @@ export const schema: Record<
     type: 'length',
     description: 'Border radius',
   },
+  layoutMode: {
+    type: 'value',
+    description: 'Layout width: "boxed" (limited width) or "full" (viewport)',
+  },
   backgroundImageOpacity: {
     type: 'number',
     description: 'Opacity of the background image',

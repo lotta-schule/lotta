@@ -50,7 +50,9 @@ interface ArticlePreviewProps<A extends ArticlePreviewModel> {
   disablePin?: boolean;
   limitedHeight?: boolean;
   isEmbedded?: boolean;
-  layout?: 'standard' | 'densed' | '2-columns';
+  layout?: 'standard' | 'densed' | '2-columns' | 'card';
+  /** highlights the article as a large teaser (only for the `card` layout) */
+  isHero?: boolean;
   loadImageEagerly?: boolean;
 }
 
@@ -64,9 +66,11 @@ const ArticlePreviewComponent = <A extends ArticlePreviewModel>({
   disablePin,
   isEmbedded,
   layout,
+  isHero,
   loadImageEagerly,
   onUpdateArticle,
 }: ArticlePreviewProps<A>) => {
+  const isCardLayout = layout === '2-columns' || layout === 'card';
   const currentUser = useCurrentUser();
 
   const [selectedTag, setSelectedTag] = React.useState<string | null>(null);
@@ -114,7 +118,9 @@ const ArticlePreviewComponent = <A extends ArticlePreviewModel>({
     <>
       <Box
         className={clsx(styles.root, {
-          [styles.twoColumns]: layout === '2-columns',
+          [styles.twoColumns]: isCardLayout,
+          [styles.card]: layout === 'card',
+          [styles.hero]: layout === 'card' && isHero,
           [styles.densed]: layout === 'densed',
           [styles.isEmbedded]: isEmbedded,
           [styles.emptyDescriptionText]: !onUpdateArticle && !article.preview,
@@ -229,7 +235,7 @@ const ArticlePreviewComponent = <A extends ArticlePreviewModel>({
               </div>
             )}
           </div>
-          {layout !== '2-columns' && (
+          {!isCardLayout && (
             <div className={styles.tagsGridItem}>
               {!!onUpdateArticle && (
                 <TagsSelect
@@ -354,7 +360,7 @@ const ArticlePreviewComponent = <A extends ArticlePreviewModel>({
           </div>
         </div>
       </Box>
-      {layout !== '2-columns' && selectedTag && (
+      {!isCardLayout && selectedTag && (
         <TagDetailsDialog
           tag={selectedTag}
           onRequestClose={() => setSelectedTag(null)}

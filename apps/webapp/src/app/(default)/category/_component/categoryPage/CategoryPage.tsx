@@ -19,7 +19,9 @@ export type CategoryPageProps = {
 
 export const CategoryPage = React.memo(
   ({ category, initialArticles }: CategoryPageProps) => {
-    const twoColumnsLayout = category?.layoutName === '2-columns';
+    const layoutName = category?.layoutName ?? 'standard';
+    const twoColumnsLayout = layoutName === '2-columns';
+    const useCards = layoutName !== 'densed';
     const articles =
       initialArticles?.filter((article) => article !== null) ?? [];
     // (the date of the last article in the server's order, from which on more are loaded)
@@ -37,27 +39,38 @@ export const CategoryPage = React.memo(
           <Header bannerImage={category.bannerImageFile || undefined}>
             <h2 data-testid="title">{category.title}</h2>
           </Header>
-          <div className={styles.articles}>
-            {sortedArticles.map((article) => (
-              <div
-                className={clsx(styles.gridItem, {
-                  [styles['two-columns']]: twoColumnsLayout,
-                })}
-                key={article.id}
-              >
-                <ArticlePreview
-                  article={article}
-                  limitedHeight
-                  layout={category.layoutName ?? 'standard'}
-                  loadImageEagerly
-                />
-              </div>
-            ))}
+          <div
+            className={clsx(styles.articles, {
+              [styles.cards]: useCards,
+              [styles['two-columns']]: twoColumnsLayout,
+            })}
+          >
+            {sortedArticles.map((article, index) => {
+              // the first article is the teaser, as long as there are enough others around it
+              const isHero =
+                useCards && index === 0 && sortedArticles.length > 2;
+              return (
+                <div
+                  className={clsx(styles.gridItem, {
+                    [styles.hero]: isHero,
+                  })}
+                  key={article.id}
+                >
+                  <ArticlePreview
+                    article={article}
+                    limitedHeight
+                    layout={useCards ? 'card' : 'densed'}
+                    isHero={isHero}
+                    loadImageEagerly
+                  />
+                </div>
+              );
+            })}
             {articles.length >= PREFETCH_COUNT && lastArticleDate && (
               <React.Suspense fallback={null}>
                 <MoreArticlesLoader
                   categoryId={category.id}
-                  layout={category.layoutName ?? 'standard'}
+                  layout={layoutName}
                   lastArticleDate={lastArticleDate}
                 />
               </React.Suspense>

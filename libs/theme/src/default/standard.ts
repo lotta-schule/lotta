@@ -20,6 +20,8 @@ export const standardTheme: Theme = {
   spacing: `8px`,
   borderRadius: `4px`,
 
+  layoutMode: 'boxed',
+
   backgroundImageOpacity: 1,
 
   textFontFamily: 'Muli',

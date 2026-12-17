@@ -29,6 +29,17 @@
     padding-inline: calc(var(--lotta-spacing) * 2);
   }
 
+  &[data-layout="full"] {
+    @media screen and (min-width: $min-md) {
+      max-width: 100%;
+      padding-inline: 0;
+    }
+
+    .main {
+      padding-inline: clamp(1rem, 3vw, 3rem);
+    }
+  }
+
   h1 {
     font-family: var(--lotta-font-family);
     font-size: 1.4rem;

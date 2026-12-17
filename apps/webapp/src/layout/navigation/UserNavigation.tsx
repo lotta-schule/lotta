@@ -11,7 +11,6 @@ import {
   faShieldHalved,
   faClipboardList,
   faArrowRightFromBracket,
-  faPuzzlePiece,
 } from '@fortawesome/free-solid-svg-icons';
 import {
   Badge,
@@ -39,7 +38,7 @@ import { useTranslation } from 'react-i18next';
 import Link from 'next/link.js';
 import clsx from 'clsx';
 import { Widget } from '#/category/widgets/Widget';
-import { iconNameMapping } from '#/category/widgets/WidgetIcon';
+import { WidgetIcon } from '#/category/widgets/WidgetIcon';
 
 import GetUnpublishedArticlesQuery from '#/api/query/GetUnpublishedArticlesQuery.graphql';
 import GetWidgetsQuery from '#/api/query/GetWidgetsQuery.graphql';
@@ -148,35 +147,11 @@ export const UserNavigation = React.memo(() => {
               {[
                 ...widgets.map((widget) => (
                   <Item key={`widget-${widget.id}`} textValue={widget.title}>
-                    <span className={styles.marginaliaIcon}>
-                      <Icon
-                        className={styles.marginaliaIconGraphic}
-                        icon={
-                          iconNameMapping[
-                            widget.configuration?.icon?.iconName ?? ''
-                          ] ?? faPuzzlePiece
-                        }
-                        color="secondary"
-                        size="1x"
-                      />
-                      {widget.configuration?.icon?.overlayText && (
-                        <span
-                          className={styles.marginaliaIconText}
-                          style={{
-                            color:
-                              widget.configuration.icon.overlayTextColor ===
-                              'primary'
-                                ? 'rgb(var(--lotta-primary-color))'
-                                : widget.configuration.icon.overlayTextColor ===
-                                    'secondary'
-                                  ? 'rgb(var(--lotta-text-color))'
-                                  : 'rgb(var(--lotta-box-background-color))',
-                          }}
-                        >
-                          {widget.configuration.icon.overlayText}
-                        </span>
-                      )}
-                    </span>
+                    <WidgetIcon
+                      className={styles.marginaliaIcon}
+                      icon={widget.configuration?.icon}
+                      size={28}
+                    />
                     {widget.title}
                   </Item>
                 )),

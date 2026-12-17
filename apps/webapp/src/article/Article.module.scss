@@ -1,3 +1,10 @@
 .root {
   background-color: rgb(var(--lotta-box-background-color));
 }
+
+// on full width layouts, keep the article readable on very wide screens
+:global([data-layout="full"]) .root {
+  width: 100%;
+  max-width: 110ch;
+  margin-inline: auto;
+}

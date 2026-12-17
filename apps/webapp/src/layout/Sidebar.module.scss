@@ -26,3 +26,14 @@
   height: 100vh;
   padding: 0;
 }
+
+.widgetsToggle {
+  position: fixed;
+  right: var(--lotta-spacing);
+  bottom: calc(var(--lotta-spacing) * 2);
+  z-index: 1500;
+  background-color: rgb(var(--lotta-box-background-color));
+  box-shadow:
+    0 1px 3px rgba(var(--lotta-text-color), 0.12),
+    0 4px 16px rgba(var(--lotta-text-color), 0.12);
+}

@@ -1,6 +1,9 @@
 'use client';
 import * as React from 'react';
-import { Drawer, NoSsr, useIsMobile } from '@lotta-schule/hubert';
+import { Button, Drawer, NoSsr, useIsMobile } from '@lotta-schule/hubert';
+import { faTableColumns } from '@fortawesome/free-solid-svg-icons';
+import { Icon } from '#/shared/Icon';
+import { useServerData } from '#/shared/ServerDataContext';
 import { useReactiveVar } from '@apollo/client/react';
 import { Footer } from './navigation/Footer';
 import { WidgetsList } from '#/category/widgetsList/WidgetsList';
@@ -23,6 +26,12 @@ let lastPathname: string | null = null;
 export const Sidebar = React.memo<SidebarProps>(({ children, isEmpty }) => {
   const pathname = usePathname();
   const isMobile = useIsMobile();
+  const { tenant } = useServerData();
+  // in full width layout, widgets live in a panel instead of a fixed column
+  const isFullLayout =
+    (tenant?.configuration.customTheme as { layoutMode?: string } | undefined)
+      ?.layoutMode === 'full';
+  const [isWidgetsPanelOpen, setIsWidgetsPanelOpen] = React.useState(false);
 
   const isMobileDrawerOpen = useReactiveVar(isMobileDrawerOpenVar);
   const closeMobileDrawer = () => isMobileDrawerOpenVar(false);
@@ -52,6 +61,31 @@ export const Sidebar = React.memo<SidebarProps>(({ children, isEmpty }) => {
         )}
         <Footer />
       </Drawer>
+    );
+  } else if (isFullLayout) {
+    if (isEmpty) {
+      return null;
+    }
+    return (
+      <>
+        <Button
+          className={styles.widgetsToggle}
+          aria-label={'Widgets öffnen'}
+          title={'Widgets öffnen'}
+          data-testid={'WidgetsPanelToggle'}
+          icon={<Icon icon={faTableColumns} />}
+          onClick={() => setIsWidgetsPanelOpen(true)}
+        />
+        <Drawer
+          data-testid={'BaseLayoutSidebar'}
+          style={{ width: 'min(100vw, 420px)' }}
+          isOpen={isWidgetsPanelOpen}
+          onClose={() => setIsWidgetsPanelOpen(false)}
+        >
+          {children}
+          <Footer />
+        </Drawer>
+      </>
     );
   } else {
     return (
