@@ -14,7 +14,7 @@ export interface UsageProps {
 }
 
 export const Usage = React.memo(({ tenant, usage }: UsageProps) => {
-  const [now] = React.useState(() => new Date());
+  const now = new Date();
 
   const getMediaConversionTimeFormatted = (usage: TenantUsage[number]) => {
     if (!usage) {
@@ -68,7 +68,11 @@ export const Usage = React.memo(({ tenant, usage }: UsageProps) => {
                   locale: de,
                 })}
               </Box>
-              <Box role={'cell'}>{usage.activeUserCount?.value ?? null}</Box>
+              <Box role={'cell'}>
+                {usage.activeUserCount?.value
+                  ? Math.floor(usage.activeUserCount.value)
+                  : null}
+              </Box>
               <Box role={'cell'}>
                 {usage.totalStorageCount?.value
                   ? new FileSize(usage.totalStorageCount.value).humanize()
